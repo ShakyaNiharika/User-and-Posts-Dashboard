@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import PostCard from '@/components/PostCard';
-import { User, Post } from '@/types';
+import PostsSection from '@/components/PostsSection';
+import { User } from '@/types';
 
 interface PageParams {
   params: Promise<{ id: string }>;
@@ -24,19 +24,10 @@ async function getUser(id: string): Promise<User> {
   return res.json();
 }
 
-async function getUserPosts(id: string): Promise<Post[]> {
-  const res = await fetch(
-    `https://jsonplaceholder.typicode.com/posts?userId=${id}`,
-    { cache: 'no-store' }
-  );
-  if (!res.ok) throw new Error('Failed to fetch posts');
-  return res.json();
-}
-
 export default async function UserPostsPage({ params }: PageParams) {
   const { id } = await params;
 
-  const [user, posts] = await Promise.all([getUser(id), getUserPosts(id)]);
+  const user = await getUser(id);
 
   return (
     <div className="page-content">
@@ -63,8 +54,7 @@ export default async function UserPostsPage({ params }: PageParams) {
           <div>
             <div className="user-info-name">{user.name}&apos;s Posts</div>
             <div className="user-info-sub">
-              {user.email}&nbsp;·&nbsp;{user?.company?.name}&nbsp;·&nbsp;
-              {posts.length} posts
+              {user.email}&nbsp;·&nbsp;{user?.company?.name}
             </div>
           </div>
           <Link href="/users" className="btn-back">
@@ -72,15 +62,8 @@ export default async function UserPostsPage({ params }: PageParams) {
           </Link>
         </div>
 
-        {posts.length === 0 ? (
-          <p className="empty-posts">No posts found for this user.</p>
-        ) : (
-          <div className="posts-grid">
-            {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        )}
+        <PostsSection userId={Number(id)} />
+
       </div>
     </div>
   );

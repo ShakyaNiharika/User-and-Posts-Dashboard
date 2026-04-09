@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const navItems = [
-  { label: 'User Management', href: '/users', icon: '👤' },
-
+  { label: 'User Management', href: '/users' },
+  { label: 'Post Management', href: '/posts' },
 ];
 
 export default function Sidebar() {
@@ -33,7 +33,6 @@ export default function Sidebar() {
               href={item.href}
               className={`nav-item ${isActive ? 'nav-item-active' : ''}`}
             >
-              <span className="nav-icon">{item.icon}</span>
               <span className="nav-label">{item.label}</span>
             </Link>
           );
